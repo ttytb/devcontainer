@@ -19,6 +19,11 @@ ensure_file() {
 
 # 空ファイルは不正なJSONとして扱われるため、有効な空オブジェクトで作成する。
 ensure_file "$h/.claude.json" '{}'
+# 旧版のinitialize.shは空ファイルで作成していたため、.claude.jsonに限り空の場合は{}へ復旧する。
+# 中身のあるファイルには触れない。
+if [ ! -s "$h/.claude.json" ]; then
+	printf '%s' '{}' > "$h/.claude.json"
+fi
 ensure_file "$h/.gitconfig"
 
 # ディレクトリ型のマウント元も、未作成だと --mount 形式では起動失敗するため事前に作成する。
