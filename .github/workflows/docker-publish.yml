@@ -9,6 +9,7 @@ on:
       - Dockerfile
       - docker-init.sh
       - docker-gid-fix.sh
+      - fonts-local.conf
       - .github/workflows/docker-publish.yml
   workflow_dispatch:
 
