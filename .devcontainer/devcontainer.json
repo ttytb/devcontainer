@@ -3,7 +3,7 @@
 {
 	"name": "Node.js & TypeScript",
 	// Or use a Dockerfile or Docker Compose file. More info: https://containers.dev/guide/dockerfile
-	"image": "ghcr.io/ttytb/devcontainer:1.2.1",
+	"image": "ghcr.io/ttytb/devcontainer:1.2.2",
 
 	// claude-code / github-cli / docker CLIはDockerfileに事前インストール済みのため、
 	// featuresは使用しない。
