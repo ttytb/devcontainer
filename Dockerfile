@@ -24,6 +24,11 @@ ENV DEVCONTAINER_USERNAME=$USERNAME
 # 利用を前提とする。
 # ruby-fullも同様にベースイメージに含まれておらず、devcontainer内でRubyを
 # 利用可能にする目的で追加する(バージョンはtrixie同梱のもので固定)。
+# fonts-noto-cjk / fonts-morisawa-bizud-gothic / fonts-morisawa-bizud-mincho は
+# 日本語(CJK)フォントがベースイメージに無く、headlessブラウザのスクリーンショットや
+# PDF生成で日本語が豆腐(□)表示になるため追加する(いずれもtrixie mainの同梱版)。
+# 豆腐回避自体はfonts-noto-cjkで足りるが、BIZ UDゴシック/明朝は文書やPDF生成で
+# フォント名を明示指定して使うために追加する。
 # 鍵取得・リポジトリ登録・インストールを1つのRUNにまとめ、apt listsの
 # ダウンロード分がレイヤーごとに積み上がらないようにする。
 # gnupgは鍵取得後にのみ必要なため、最後にpurgeして最終イメージから除去する。
@@ -43,6 +48,9 @@ RUN export DEBIAN_FRONTEND=noninteractive \
     python3-venv \
     python3-pip \
     ruby-full \
+    fonts-noto-cjk \
+    fonts-morisawa-bizud-gothic \
+    fonts-morisawa-bizud-mincho \
     && curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg -o /usr/share/keyrings/githubcli-archive-keyring.gpg \
     && echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" > /etc/apt/sources.list.d/github-cli.list \
     && curl -fsSL https://download.docker.com/linux/debian/gpg | gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg \
@@ -54,6 +62,10 @@ RUN export DEBIAN_FRONTEND=noninteractive \
     docker-compose-plugin \
     && apt-get purge -y gnupg \
     && rm -rf /var/lib/apt/lists/*
+
+# 総称フォントファミリー(sans-serif/serif/monospace)の既定をNoto CJK JPにするfontconfig設定。
+# 理由はfonts-local.conf内のコメントを参照
+COPY fonts-local.conf /etc/fonts/local.conf
 
 # dotenv gemのインストール。.envファイルをRubyスクリプトから読み込めるようにする目的で追加する。
 # ビルドの再現性のためバージョンを固定する

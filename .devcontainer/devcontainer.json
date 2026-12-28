@@ -24,6 +24,16 @@
 		}
 	},
 
+	// 既定(true)ではDev ContainersがENTRYPOINT/CMDを独自の待機コマンドで置き換えるため、
+	// イメージのENTRYPOINT(docker-init.sh)が実行されず/var/run/docker.sockが作られない。
+	// イメージ側のENTRYPOINT/CMD(sleep infinity)をそのまま使うためfalseにする。
+	"overrideCommand": false,
+	// overrideCommand: falseではPID1がCMDのsleep infinityになり、SIGTERMを無視するため停止に
+	// 毎回10秒(SIGKILLまでの猶予)かかる。また孤児・ゾンビプロセス(docker-init.shが起動するsocat等)の
+	// 回収役もいない。tiniをPID1にしてシグナル転送とゾンビ回収を行わせる。
+	// tiniは/sbin/docker-initに配置されるため、イメージの/usr/local/bin/docker-init.shとは別物。
+	"init": true,
+
 	// ホスト側の事前準備（未作成ファイルのディレクトリ化対策、ssh-agentソケットのフォールバック）。
 	// 詳細は .devcontainer/initialize.sh を参照。
 	"initializeCommand": "bash \"${localWorkspaceFolder}/.devcontainer/initialize.sh\"",
